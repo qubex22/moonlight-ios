@@ -1,0 +1,18 @@
+# Moonlight Personal (iOS/iPadOS) — personal fork
+
+Based on upstream `moonlight-stream/moonlight-ios` master `0f6c8043` (2026-12-15).
+That already includes the moonlight-common-c FEC packet-size fix (#180 / PR #181,
+submodule `632b66f`) and the 49 commits merged after App Store release 9.0.2.
+
+Personal changes on branch `personal`:
+- Bundle ID `com.qubex22.moonlight`, display name **Moonlight Personal**
+  (so it coexists with the App Store Moonlight).
+- Cherry-picked open PRs:
+  - #748 Disable smart punctuation in the streaming keyboard's text field
+  - #738 Caps Lock + arrow keys in the keyboard toolbar, icon-size fix
+    (conflict resolved against upstream's `UIButtonConfiguration` refactor)
+- `.github/workflows/personal-ipa.yml`: builds an unsigned IPA on the GitHub-hosted
+  `xcode-27` runner and attaches it to a GitHub release (`personal-<date>-<run>`).
+  Push to `personal` or run the workflow manually from the Actions tab.
+
+No code signing in CI; the IPA is signed for the device afterwards (SideStore / Sideloadly).
