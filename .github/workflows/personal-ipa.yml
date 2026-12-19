@@ -1,0 +1,77 @@
+name: Personal unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - personal
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Download prebuilt dependencies
+        run: python3 setup-deps.py
+
+      - name: Install iOS platform
+        run: xcodebuild -downloadPlatform iOS
+
+      - name: Build Moonlight for iOS (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Moonlight.xcodeproj \
+            -scheme Moonlight \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Moonlight.app"
+          test -d "$APP"
+          rm -rf "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/Moonlight-Personal-unsigned.ipa"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -qry Moonlight-Personal-unsigned.ipa Payload
+          ls -l Moonlight-Personal-unsigned.ipa
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"
+          lipo -archs "$APP/Moonlight" || true
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Moonlight-Personal-unsigned-ipa
+          path: ${{ runner.temp }}/Moonlight-Personal-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish release with IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="personal-$(date -u +%Y%m%d)-${{ github.run_number }}"
+          gh release create "$TAG" "$RUNNER_TEMP/Moonlight-Personal-unsigned.ipa" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Moonlight Personal unsigned IPA $TAG" \
+            --notes "Unsigned IPA built from the personal branch (${{ github.sha }}). Sign it for the iPad with SideStore / Sideloadly."
