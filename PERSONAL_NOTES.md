@@ -14,7 +14,8 @@ Personal changes on branch `personal`:
 - Personal: keyboard toolbar icon images are downscaled to the 18pt content area
   (`scaledToolbarImage`) — with `UIButtonConfiguration`, the 1x 90px assets were rendered at
   full size and clipped; the PR's constraints only fixed the pre-refactor custom buttons.
-  Added a second toolbar row with **F1–F12** (VK 0x70–0x7B) above the keyboard.
+  Keyboard accessory rebuilt as one rounded panel (two centered UIStackView rows, no UIToolbar):
+  main controls row + **F1–F12** keycap-style buttons (VK 0x70–0x7B, `createFunctionKeyButton:`).
 - `.github/workflows/personal-ipa.yml`: builds an unsigned IPA on the GitHub-hosted
   `xcode-27` runner and attaches it to a GitHub release (`personal-<date>-<run>`).
   Push to `personal` or run the workflow manually from the Actions tab.

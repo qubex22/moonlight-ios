@@ -405,43 +405,64 @@
                 keyInputField.delegate = self;
                 keyInputField.text = @"0";
 #if !TARGET_OS_TV
-                // Prepare the toolbar above the keyboard for more options
-                UIToolbar *customToolbarView = [[UIToolbar alloc] initWithFrame:CGRectMake(0, 0, self.bounds.size.width, 44)];
-                
-                UIBarButtonItem *doneBarButton = [self createButtonWithImageNamed:@"DoneIcon.png" backgroundColor:[UIColor clearColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x00 isToggleable:NO];
-                UIBarButtonItem *windowsBarButton = [self createButtonWithImageNamed:@"WindowsIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x5B isToggleable:YES];
-                UIBarButtonItem *tabBarButton = [self createButtonWithImageNamed:@"TabIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x09 isToggleable:NO];
+                // Unified accessory panel: one rounded container with the main controls row and
+                // the F1-F12 row, both centered (replaces the two separate toolbars).
+                UIButton *doneButton = [self createButtonWithImageNamed:@"DoneIcon.png" backgroundColor:[UIColor clearColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x00 isToggleable:NO];
+                UIButton *windowsButton = [self createButtonWithImageNamed:@"WindowsIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x5B isToggleable:YES];
+                UIButton *tabButton = [self createButtonWithImageNamed:@"TabIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x09 isToggleable:NO];
                 // Caps Lock also switches a Japanese IME on the host between alphanumeric and kana
-                UIBarButtonItem *capsLockBarButton = [self createButtonWithImageNamed:@"capslock" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x14 isToggleable:NO];
-                UIBarButtonItem *shiftBarButton = [self createButtonWithImageNamed:@"ShiftIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA0 isToggleable:YES];
-                UIBarButtonItem *escapeBarButton = [self createButtonWithImageNamed:@"EscapeIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x1B isToggleable:NO];
-                UIBarButtonItem *controlBarButton = [self createButtonWithImageNamed:@"ControlIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA2 isToggleable:YES];
-                UIBarButtonItem *altBarButton = [self createButtonWithImageNamed:@"AltIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA4 isToggleable:YES];
-                UIBarButtonItem *deleteBarButton = [self createButtonWithImageNamed:@"DeleteIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x2E isToggleable:NO];
-                UIBarButtonItem *leftBarButton = [self createButtonWithImageNamed:@"arrow.left" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x25 isToggleable:NO];
-                UIBarButtonItem *downBarButton = [self createButtonWithImageNamed:@"arrow.down" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x28 isToggleable:NO];
-                UIBarButtonItem *upBarButton = [self createButtonWithImageNamed:@"arrow.up" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x26 isToggleable:NO];
-                UIBarButtonItem *rightBarButton = [self createButtonWithImageNamed:@"arrow.right" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x27 isToggleable:NO];
-                UIBarButtonItem *flexibleSpace = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
-                
-                [customToolbarView setItems:[NSArray arrayWithObjects:doneBarButton, windowsBarButton, escapeBarButton, tabBarButton, capsLockBarButton, shiftBarButton, controlBarButton, altBarButton, deleteBarButton, leftBarButton, downBarButton, upBarButton, rightBarButton, flexibleSpace, nil]];
-                customToolbarView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+                UIButton *capsLockButton = [self createButtonWithImageNamed:@"capslock" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x14 isToggleable:NO];
+                UIButton *shiftButton = [self createButtonWithImageNamed:@"ShiftIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA0 isToggleable:YES];
+                UIButton *escapeButton = [self createButtonWithImageNamed:@"EscapeIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x1B isToggleable:NO];
+                UIButton *controlButton = [self createButtonWithImageNamed:@"ControlIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA2 isToggleable:YES];
+                UIButton *altButton = [self createButtonWithImageNamed:@"AltIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0xA4 isToggleable:YES];
+                UIButton *deleteButton = [self createButtonWithImageNamed:@"DeleteIcon.png" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x2E isToggleable:NO];
+                UIButton *leftButton = [self createButtonWithImageNamed:@"arrow.left" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x25 isToggleable:NO];
+                UIButton *downButton = [self createButtonWithImageNamed:@"arrow.down" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x28 isToggleable:NO];
+                UIButton *upButton = [self createButtonWithImageNamed:@"arrow.up" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x26 isToggleable:NO];
+                UIButton *rightButton = [self createButtonWithImageNamed:@"arrow.right" backgroundColor:[UIColor blackColor] target:self action:@selector(toolbarButtonClicked:) keyCode:0x27 isToggleable:NO];
 
-                // Second row: function keys F1-F12 (VK 0x70-0x7B)
-                UIToolbar *functionToolbarView = [[UIToolbar alloc] initWithFrame:CGRectMake(0, 44, self.bounds.size.width, 44)];
-                functionToolbarView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-                NSMutableArray *functionBarItems = [NSMutableArray array];
-                [functionBarItems addObject:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil]];
+                UIStackView *mainRow = [[UIStackView alloc] initWithArrangedSubviews:@[doneButton, windowsButton, escapeButton, tabButton, capsLockButton, shiftButton, controlButton, altButton, deleteButton, leftButton, downButton, upButton, rightButton]];
+                mainRow.axis = UILayoutConstraintAxisHorizontal;
+                mainRow.alignment = UIStackViewAlignmentCenter;
+                mainRow.spacing = 6;
+                mainRow.translatesAutoresizingMaskIntoConstraints = NO;
+
+                NSMutableArray<UIView *> *functionButtons = [NSMutableArray array];
                 for (int i = 1; i <= 12; i++) {
-                    [functionBarItems addObject:[self createFunctionKeyButton:i]];
+                    [functionButtons addObject:[self createFunctionKeyButton:i]];
                 }
-                [functionBarItems addObject:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil]];
-                [functionToolbarView setItems:functionBarItems animated:NO];
+                UIStackView *functionRow = [[UIStackView alloc] initWithArrangedSubviews:functionButtons];
+                functionRow.axis = UILayoutConstraintAxisHorizontal;
+                functionRow.alignment = UIStackViewAlignmentCenter;
+                functionRow.spacing = 4;
+                functionRow.translatesAutoresizingMaskIntoConstraints = NO;
 
-                UIView *keyboardAccessoryView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.bounds.size.width, 88)];
+                UIView *panelView = [[UIView alloc] init];
+                panelView.translatesAutoresizingMaskIntoConstraints = NO;
+                panelView.backgroundColor = [UIColor secondarySystemBackgroundColor];
+                panelView.layer.cornerRadius = 14.0;
+                panelView.clipsToBounds = YES;
+                [panelView addSubview:mainRow];
+                [panelView addSubview:functionRow];
+
+                UIView *keyboardAccessoryView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.bounds.size.width, 86)];
                 keyboardAccessoryView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-                [keyboardAccessoryView addSubview:customToolbarView];
-                [keyboardAccessoryView addSubview:functionToolbarView];
+                [keyboardAccessoryView addSubview:panelView];
+
+                [NSLayoutConstraint activateConstraints:@[
+                    [panelView.topAnchor constraintEqualToAnchor:keyboardAccessoryView.topAnchor constant:4],
+                    [panelView.bottomAnchor constraintEqualToAnchor:keyboardAccessoryView.bottomAnchor constant:-4],
+                    [panelView.centerXAnchor constraintEqualToAnchor:keyboardAccessoryView.centerXAnchor],
+                    [panelView.leadingAnchor constraintGreaterThanOrEqualToAnchor:keyboardAccessoryView.leadingAnchor constant:6],
+                    [panelView.trailingAnchor constraintLessThanOrEqualToAnchor:keyboardAccessoryView.trailingAnchor constant:-6],
+                    [mainRow.topAnchor constraintEqualToAnchor:panelView.topAnchor constant:6],
+                    [mainRow.leadingAnchor constraintEqualToAnchor:panelView.leadingAnchor constant:10],
+                    [mainRow.trailingAnchor constraintEqualToAnchor:panelView.trailingAnchor constant:-10],
+                    [functionRow.topAnchor constraintEqualToAnchor:mainRow.bottomAnchor constant:6],
+                    [functionRow.centerXAnchor constraintEqualToAnchor:panelView.centerXAnchor],
+                    [functionRow.bottomAnchor constraintEqualToAnchor:panelView.bottomAnchor constant:-6],
+                ]];
                 keyInputField.inputAccessoryView = keyboardAccessoryView;
 #endif
                 [keyInputField becomeFirstResponder];
@@ -473,7 +494,7 @@ static UIImage *scaledToolbarImage(UIImage *image, CGSize maxSize) {
     }];
 }
 
-- (UIBarButtonItem *)createButtonWithImageNamed:(NSString *)imageName backgroundColor:(UIColor *)backgroundColor target:(id)target action:(SEL)action keyCode:(NSInteger)keyCode isToggleable:(BOOL)isToggleable {
+- (UIButton *)createButtonWithImageNamed:(NSString *)imageName backgroundColor:(UIColor *)backgroundColor target:(id)target action:(SEL)action keyCode:(NSInteger)keyCode isToggleable:(BOOL)isToggleable {
     UIImage *image = [UIImage imageNamed:imageName];
     if (image == nil) {
         // Not in the asset catalog, so use the SF Symbol of that name, drawn white like the PNG icons
@@ -500,25 +521,30 @@ static UIImage *scaledToolbarImage(UIImage *image, CGSize maxSize) {
     objc_setAssociatedObject(button, "keyCode", @(keyCode), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(button, "isToggleable", @(isToggleable), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     objc_setAssociatedObject(button, "isOn", @(NO), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    UIBarButtonItem *barButton = [[UIBarButtonItem alloc] initWithCustomView:button];
-    return barButton;
+    return button;
 }
 
-- (UIBarButtonItem *)createFunctionKeyButton:(int)functionKeyNumber {
-    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithTitle:[NSString stringWithFormat:@"F%d", functionKeyNumber]
-                                                             style:UIBarButtonItemStylePlain
-                                                            target:self
-                                                            action:@selector(functionKeyPressed:)];
-    item.tag = functionKeyNumber;
-    return item;
-}
+- (UIButton *)createFunctionKeyButton:(int)functionKeyNumber {
+    // Keycap-style button matching the labeled keys in the main row (white key, black label)
+    UIButtonConfiguration *config = [UIButtonConfiguration plainButtonConfiguration];
+    config.attributedTitle = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"F%d", functionKeyNumber]
+                                                              attributes:@{
+        NSFontAttributeName: [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold],
+        NSForegroundColorAttributeName: [UIColor blackColor],
+    }];
+    config.baseForegroundColor = [UIColor blackColor];
+    config.contentInsets = NSDirectionalEdgeInsetsMake(0, 2, 0, 2);
+    config.background.backgroundColor = [UIColor colorWithWhite:0.92 alpha:1.0];
+    config.background.cornerRadius = 8.0;
 
-- (void)functionKeyPressed:(UIBarButtonItem *)sender {
-    // VK_F1..VK_F12 = 0x70..0x7B
-    short keyCode = (short)(0x70 + sender.tag - 1);
-    LiSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
-    usleep(50 * 1000);
-    LiSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
+    UIButton *button = [UIButton buttonWithConfiguration:config primaryAction:nil];
+    [button.widthAnchor constraintEqualToConstant:34].active = YES;
+    [button.heightAnchor constraintEqualToConstant:30].active = YES;
+    [button addTarget:self action:@selector(toolbarButtonClicked:) forControlEvents:UIControlEventTouchUpInside];
+    objc_setAssociatedObject(button, "keyCode", @(0x70 + functionKeyNumber - 1), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    objc_setAssociatedObject(button, "isToggleable", @(NO), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    objc_setAssociatedObject(button, "isOn", @(NO), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return button;
 }
 
 - (void)toolbarButtonClicked:(UIButton *)sender {
