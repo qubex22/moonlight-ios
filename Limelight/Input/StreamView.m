@@ -425,7 +425,24 @@
                 UIBarButtonItem *flexibleSpace = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
                 
                 [customToolbarView setItems:[NSArray arrayWithObjects:doneBarButton, windowsBarButton, escapeBarButton, tabBarButton, capsLockBarButton, shiftBarButton, controlBarButton, altBarButton, deleteBarButton, leftBarButton, downBarButton, upBarButton, rightBarButton, flexibleSpace, nil]];
-                keyInputField.inputAccessoryView = customToolbarView;
+                customToolbarView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+
+                // Second row: function keys F1-F12 (VK 0x70-0x7B)
+                UIToolbar *functionToolbarView = [[UIToolbar alloc] initWithFrame:CGRectMake(0, 44, self.bounds.size.width, 44)];
+                functionToolbarView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+                NSMutableArray *functionBarItems = [NSMutableArray array];
+                [functionBarItems addObject:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil]];
+                for (int i = 1; i <= 12; i++) {
+                    [functionBarItems addObject:[self createFunctionKeyButton:i]];
+                }
+                [functionBarItems addObject:[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil]];
+                [functionToolbarView setItems:functionBarItems animated:NO];
+
+                UIView *keyboardAccessoryView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.bounds.size.width, 88)];
+                keyboardAccessoryView.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+                [keyboardAccessoryView addSubview:customToolbarView];
+                [keyboardAccessoryView addSubview:functionToolbarView];
+                keyInputField.inputAccessoryView = keyboardAccessoryView;
 #endif
                 [keyInputField becomeFirstResponder];
                 [keyInputField addTarget:self action:@selector(onKeyboardPressed:) forControlEvents:UIControlEventEditingChanged];
@@ -439,6 +456,23 @@
     }
 }
 
+static UIImage *scaledToolbarImage(UIImage *image, CGSize maxSize) {
+    if (image == nil || image.size.width <= 0 || image.size.height <= 0) {
+        return image;
+    }
+
+    CGFloat ratio = MIN(maxSize.width / image.size.width, maxSize.height / image.size.height);
+    CGSize scaledSize = CGSizeMake(image.size.width * ratio, image.size.height * ratio);
+
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = UIScreen.mainScreen.scale;
+    format.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:scaledSize format:format];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [image drawInRect:CGRectMake(0, 0, scaledSize.width, scaledSize.height)];
+    }];
+}
+
 - (UIBarButtonItem *)createButtonWithImageNamed:(NSString *)imageName backgroundColor:(UIColor *)backgroundColor target:(id)target action:(SEL)action keyCode:(NSInteger)keyCode isToggleable:(BOOL)isToggleable {
     UIImage *image = [UIImage imageNamed:imageName];
     if (image == nil) {
@@ -446,6 +480,10 @@
         UIImageSymbolConfiguration *symbolConfig = [UIImageSymbolConfiguration configurationWithPointSize:16 weight:UIImageSymbolWeightSemibold];
         image = [[UIImage systemImageNamed:imageName withConfiguration:symbolConfig] imageWithTintColor:[UIColor whiteColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
     }
+    // The bundled icons are single-scale 90px art. UIButtonConfiguration doesn't scale them
+    // down for our fixed 30pt button, so fit them into the content area first
+    // (30pt button minus 2 x 6pt content insets = 18pt).
+    image = scaledToolbarImage(image, CGSizeMake(18, 18));
     UIButtonConfiguration *config = [UIButtonConfiguration plainButtonConfiguration];
     config.image = image;
     config.contentInsets = NSDirectionalEdgeInsetsMake(6, 6, 6, 6);
@@ -464,6 +502,23 @@
     objc_setAssociatedObject(button, "isOn", @(NO), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     UIBarButtonItem *barButton = [[UIBarButtonItem alloc] initWithCustomView:button];
     return barButton;
+}
+
+- (UIBarButtonItem *)createFunctionKeyButton:(int)functionKeyNumber {
+    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithTitle:[NSString stringWithFormat:@"F%d", functionKeyNumber]
+                                                             style:UIBarButtonItemStylePlain
+                                                            target:self
+                                                            action:@selector(functionKeyPressed:)];
+    item.tag = functionKeyNumber;
+    return item;
+}
+
+- (void)functionKeyPressed:(UIBarButtonItem *)sender {
+    // VK_F1..VK_F12 = 0x70..0x7B
+    short keyCode = (short)(0x70 + sender.tag - 1);
+    LiSendKeyboardEvent(keyCode, KEY_ACTION_DOWN, 0);
+    usleep(50 * 1000);
+    LiSendKeyboardEvent(keyCode, KEY_ACTION_UP, 0);
 }
 
 - (void)toolbarButtonClicked:(UIButton *)sender {

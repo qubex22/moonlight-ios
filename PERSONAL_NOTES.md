@@ -11,6 +11,10 @@ Personal changes on branch `personal`:
   - #748 Disable smart punctuation in the streaming keyboard's text field
   - #738 Caps Lock + arrow keys in the keyboard toolbar, icon-size fix
     (conflict resolved against upstream's `UIButtonConfiguration` refactor)
+- Personal: keyboard toolbar icon images are downscaled to the 18pt content area
+  (`scaledToolbarImage`) — with `UIButtonConfiguration`, the 1x 90px assets were rendered at
+  full size and clipped; the PR's constraints only fixed the pre-refactor custom buttons.
+  Added a second toolbar row with **F1–F12** (VK 0x70–0x7B) above the keyboard.
 - `.github/workflows/personal-ipa.yml`: builds an unsigned IPA on the GitHub-hosted
   `xcode-27` runner and attaches it to a GitHub release (`personal-<date>-<run>`).
   Push to `personal` or run the workflow manually from the Actions tab.
