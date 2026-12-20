@@ -16,6 +16,10 @@ Personal changes on branch `personal`:
   full size and clipped; the PR's constraints only fixed the pre-refactor custom buttons.
   Keyboard accessory rebuilt as one rounded panel (two centered UIStackView rows, no UIToolbar):
   main controls row + **F1–F12** keycap-style buttons (VK 0x70–0x7B, `createFunctionKeyButton:`).
+- Controller fix: iOS 26+ SDK apps get UIPress arrow events from game controllers in addition to
+  GameController input (SDL #14080), so D-pad/sticks were also sent as keyboard arrows. Ignore the
+  `press.key == nil` arrow branch in `KeyboardSupport` when `[ControllerSupport getGamepadCount] > 0`
+  (iOS only; tvOS keeps Siri Remote arrows). `getGamepadCount` now declared in ControllerSupport.h.
 - `.github/workflows/personal-ipa.yml`: builds an unsigned IPA on the GitHub-hosted
   `xcode-27` runner and attaches it to a GitHub release (`personal-<date>-<run>`).
   Push to `personal` or run the workflow manually from the Actions tab.
