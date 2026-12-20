@@ -7,6 +7,7 @@
 //
 
 #import "KeyboardSupport.h"
+#import "ControllerSupport.h"
 #include <Limelight.h>
 
 @implementation KeyboardSupport
@@ -16,6 +17,15 @@
         return [KeyboardSupport sendKeyEvent:press.key down:down];
     }
     else {
+#if !TARGET_OS_TV
+        // Apps built with the iOS 26 SDK receive UIPress arrow events from game controllers
+        // in addition to the GameController framework input. If a controller is connected,
+        // its D-pad and sticks are already sent through ControllerSupport, so don't also
+        // forward these UIPress arrows to the host as keyboard keys (SDL issue #14080).
+        if ([ControllerSupport getGamepadCount] > 0) {
+            return NO;
+        }
+#endif
         short keyCode;
 
         switch (press.type) {
