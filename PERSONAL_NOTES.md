@@ -20,6 +20,10 @@ Personal changes on branch `personal`:
   GameController input (SDL #14080), so D-pad/sticks were also sent as keyboard arrows. Ignore the
   `press.key == nil` arrow branch in `KeyboardSupport` when `[ControllerSupport getGamepadCount] > 0`
   (iOS only; tvOS keeps Siri Remote arrows). `getGamepadCount` now declared in ControllerSupport.h.
+- Controller A-button fix: iPadOS 26 UIKit focus navigation activated the hidden KeyboardInputField
+  (only UIKit control in the stream view) on select → on-screen keyboard popped up. `KeyboardInputField`
+  now returns NO from `canBecomeFocused`; `KeyboardSupport` also consumes `UIPressTypeSelect` while a
+  gamepad is connected.
 - `.github/workflows/personal-ipa.yml`: builds an unsigned IPA on the GitHub-hosted
   `xcode-27` runner and attaches it to a GitHub release (`personal-<date>-<run>`).
   Push to `personal` or run the workflow manually from the Actions tab.

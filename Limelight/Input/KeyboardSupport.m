@@ -23,6 +23,11 @@
         // its D-pad and sticks are already sent through ControllerSupport, so don't also
         // forward these UIPress arrows to the host as keyboard keys (SDL issue #14080).
         if ([ControllerSupport getGamepadCount] > 0) {
+            // Swallow the controller's select (A) press too, so UIKit's focus navigation
+            // can't activate a focused control.
+            if (press.type == UIPressTypeSelect) {
+                return YES;
+            }
             return NO;
         }
 #endif
