@@ -72,6 +72,6 @@ jobs:
         run: |
           TAG="personal-$(date -u +%Y%m%d)-${{ github.run_number }}"
           gh release create "$TAG" "$RUNNER_TEMP/Moonlight-Personal-unsigned.ipa" \
-            --repo "$GITHUB_REPOSITORY" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Moonlight Personal unsigned IPA $TAG" \
             --notes "Unsigned IPA built from the personal branch (${{ github.sha }}). Sign it for the iPad with SideStore / Sideloadly."
